@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
-/* Layout: escenario vertical 9:16 (formato reel) a la izquierda; ajustes, guion y beneficios a la derecha; una columna en el teléfono */
+/* Layout: escenario vertical 9:16 (formato reel) a la izquierda; ajustes y beneficios a la derecha; una columna en el teléfono */
 :root{
   --bg:#F1F3FA; --fg:#151A33; --muted:#59617F; --line:#D8DDEC; --card:#FFFFFF;
   --accent:#FFB61C; --accent-ink:#231800; --ok:#1E9E7B;
@@ -115,7 +115,6 @@ td.vo{font-style:italic}
 </style>
 
 <div class="wrap">
-  <p class="eyebrow">Spot de 30 segundos · formato vertical para reels, estados e historias</p>
   <h1>Tu Vendedor 24/7</h1>
   <p class="lead">Un chatbot de ventas que atiende, cotiza, cobra y controla el stock por WhatsApp, Telegram y web. Elige el tipo de negocio y el spot se adapta: mismos beneficios, a la medida de cada cliente.</p>
 
@@ -207,17 +206,7 @@ td.vo{font-style:italic}
           <label for="precio">Precio (USD)<input id="precio" type="text" inputmode="decimal"></label>
           <label class="full" for="contacto">Llamado a la acción<input id="contacto" type="text"></label>
         </div>
-        <p class="note">Los cambios se ven al instante en el spot y en el guion.</p>
-      </section>
-
-      <section aria-labelledby="guion">
-        <div class="row"><h2 id="guion">Guion para video o radio</h2>
-          <button id="copy" type="button">Copiar guion</button><span class="note" id="copied" aria-live="polite"></span></div>
-        <div class="script"><table>
-          <thead><tr><th>Tiempo</th><th>Imagen</th><th>Voz en off</th></tr></thead>
-          <tbody id="tbody"></tbody>
-        </table></div>
-        <p class="note">Música: base electrónica suave a 100–110 BPM que sube en el segundo 20. Locución cercana, ritmo ágil. Cierre con el contacto en pantalla 3 segundos.</p>
+        <p class="note">Los cambios se ven al instante en el spot.</p>
       </section>
 
       <section aria-labelledby="ben">
@@ -272,39 +261,16 @@ function datos() {
     contacto: $("contacto").value.trim() || CONTACTO,
   };
 }
-function guion(d) {
-  return [
-    ["0:00–0:05", "Reloj 23:47. Un cliente escribe por chat.", `Sábado, casi medianoche. Alguien quiere comprar: "${d.pregunta}"`],
-    ["0:05–0:10", "El bot responde al instante con precio y stock.", `${cap(d.negocio)} ya cerró… pero tu vendedor no. Responde en segundos, con precio real y stock real.`],
-    ["0:10–0:15", "Cotización, total con envío y foto del comprobante.", "Cotiza, pide los datos de envío, comparte tus cuentas y recibe el comprobante. La venta, completa."],
-    ["0:15–0:20", "Notificación al dueño: «PAGO 128».", "Y a ti te llega todo listo: confirmas el pago con una palabra y el cliente recibe el aviso."],
-    ["0:20–0:25", "Cifras: 50 a la vez · 0 errores de stock · 24/7.", "Atiende a cincuenta clientes a la vez y nunca vende lo que no tienes."],
-    ["0:25–0:30", "Logo, canales y llamado a la acción.", `Tu Vendedor 24/7. Hecho a la medida de tu negocio. ${d.contacto}.`],
-  ];
-}
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 function pintar() {
   const d = datos();
   d.negocioKick = cap(d.negocio) + " · fuera de horario";
   document.querySelectorAll("[data-k]").forEach(el => { el.textContent = d[el.dataset.k]; });
-  $("tbody").replaceChildren(...guion(d).map(([t, img, vo]) => {
-    const tr = document.createElement("tr");
-    for (const [txt, cls] of [[t], [img], [vo, "vo"]]) {
-      const td = document.createElement("td"); td.textContent = txt; if (cls) td.className = cls; tr.append(td);
-    }
-    return tr;
-  }));
 }
 sel.addEventListener("change", () => llenar(sel.value));
 ["negocio", "item", "pregunta", "precio", "contacto"].forEach(id => $(id).addEventListener("input", pintar));
 llenar("licoreria");
 
-$("copy").addEventListener("click", async () => {
-  const texto = "TU VENDEDOR 24/7 — Spot 30 s\n\n" + guion(datos()).map(([t, i, v]) => `${t}\nImagen: ${i}\nVoz: ${v}`).join("\n\n");
-  try { await navigator.clipboard.writeText(texto); $("copied").textContent = "Guion copiado"; }
-  catch { const r = document.createRange(); r.selectNodeContents($("tbody")); getSelection().removeAllRanges(); getSelection().addRange(r);
-          $("copied").textContent = "Guion seleccionado: usa Ctrl+C"; }
-});
 
 /* línea de tiempo: 6 escenas de 5 s */
 const ESCENA = 5000, TOTAL = 30000, escenas = [...document.querySelectorAll(".scene")];
