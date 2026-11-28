@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Chatbot de ventas a la medida: atiende, cotiza, cobra y controla el stock por WhatsApp, Telegram y web.">
+<style>:root{color-scheme:light}body{margin:0;font-size:14px}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Tu Vendedor 24/7</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: escenario vertical 9:16 (formato reel) a la izquierda; ajustes, guion y beneficios a la derecha; una columna en el teléfono */
+:root{
+  --bg:#F1F3FA; --fg:#151A33; --muted:#59617F; --line:#D8DDEC; --card:#FFFFFF;
+  --accent:#FFB61C; --accent-ink:#231800; --ok:#1E9E7B;
+  --stage:#111733; --stage-2:#1B2350; --stage-fg:#F3F5FF; --stage-muted:#A9B2DA; --bub-in:#26306A;
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --body:"Atkinson Hyperlegible",system-ui,-apple-system,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0B0F22; --fg:#E8EBF8; --muted:#9BA4C8; --line:#262D52; --card:#131A38; --ok:#44CFA6; color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0B0F22; --fg:#E8EBF8; --muted:#9BA4C8; --line:#262D52; --card:#131A38; --ok:#44CFA6; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font:16px/1.55 var(--body)}
+.wrap{max-width:1120px;margin:0 auto;padding-block:28px 56px;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.1rem,5vw,3.4rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:1.45rem;font-weight:800}
+.lead{color:var(--muted);max-width:62ch;margin:.6rem 0 0}
+.eyebrow{font:700 .74rem/1 var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:40px;margin-top:28px;align-items:start}
+@media (max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- escenario ---------- */
+.stagecol{position:sticky;top:calc(env(safe-area-inset-top,0px) + 16px)}
+@media (max-width:820px){.stagecol{position:static;max-width:360px;margin:0 auto;width:100%}}
+.stage{position:relative;aspect-ratio:9/16;max-width:100%;border-radius:22px;overflow:hidden;color:var(--stage-fg);
+  background:radial-gradient(120% 70% at 85% 0%,#2A3577 0%,transparent 60%),linear-gradient(170deg,var(--stage-2),var(--stage) 60%)}
+.scene{position:absolute;inset:0;padding:26px 22px 40px;display:flex;flex-direction:column;gap:14px;
+  opacity:0;transform:translateY(10px);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.scene.on{opacity:1;transform:none}
+.kick{font:700 .72rem/1 var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.big{font:800 2rem/1.02 var(--display);letter-spacing:-.02em}
+.big em{font-style:normal;color:var(--accent)}
+.chat{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+.b{max-width:86%;padding:9px 12px;border-radius:14px;font-size:.92rem;line-height:1.35}
+.b.c{align-self:flex-end;background:var(--accent);color:var(--accent-ink);border-bottom-right-radius:4px}
+.b.bot{align-self:flex-start;background:var(--bub-in);border-bottom-left-radius:4px}
+.b small{display:block;opacity:.7;font-size:.72rem;margin-top:3px}
+.file{display:flex;gap:8px;align-items:center}
+.file svg{flex:none}
+.scene.on .b,.scene.on .pop{animation:pop .42s cubic-bezier(.2,.9,.3,1.3) both;animation-delay:var(--d,0s)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.typing{align-self:flex-start;background:var(--bub-in);border-radius:14px;padding:10px 12px;display:flex;gap:4px}
+.typing i{width:6px;height:6px;border-radius:50%;background:var(--stage-muted);animation:dot 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes dot{50%{transform:translateY(-3px);opacity:.5}}
+.clock{font:800 3.6rem/1 var(--display);letter-spacing:-.03em;color:var(--stage-fg)}
+.notif{margin-top:auto;background:#F3F5FF;color:#151A33;border-radius:16px;padding:14px;display:grid;gap:6px;
+  box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.notif .t{font:700 .72rem/1 var(--body);letter-spacing:.1em;text-transform:uppercase;color:#59617F}
+.notif b{font-family:var(--display);font-size:1.15rem}
+.cmd{display:inline-block;font:700 .9rem/1 ui-monospace,Consolas,monospace;background:var(--accent);color:var(--accent-ink);
+  padding:8px 10px;border-radius:8px;justify-self:start}
+.stats{margin-top:auto;display:grid;gap:10px}
+.stat{display:flex;align-items:baseline;gap:12px;border-top:1px solid rgba(255,255,255,.14);padding-top:10px}
+.stat b{font:800 2.4rem/1 var(--display);color:var(--accent);min-width:3.2ch;font-variant-numeric:tabular-nums}
+.stat span{color:var(--stage-muted);font-size:.95rem;line-height:1.3}
+.brand{margin-top:auto;display:grid;gap:12px}
+.brand .name{font:800 2.5rem/.95 var(--display);letter-spacing:-.03em}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid rgba(255,255,255,.25);border-radius:99px;padding:5px 10px;font-size:.8rem}
+.cta{background:var(--accent);color:var(--accent-ink);border-radius:12px;padding:12px 14px;font-weight:700;line-height:1.3}
+.bar{position:absolute;left:14px;right:14px;bottom:14px;height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent)}
+.controls{display:flex;gap:8px;margin-top:12px;align-items:center}
+button{font:700 .92rem/1 var(--body);border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--fg);
+  padding:10px 14px;cursor:pointer}
+button.primary{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.time{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:.9rem}
+
+/* ---------- panel ---------- */
+section{display:grid;gap:14px;min-width:0}
+.panel{display:grid;gap:34px;min-width:0}
+.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.form{grid-template-columns:minmax(0,1fr)}}
+label{display:grid;gap:5px;font-weight:700;font-size:.85rem}
+input,select{font:400 1rem/1.3 var(--body);padding:10px 11px;border-radius:10px;border:1px solid var(--line);
+  background:var(--card);color:var(--fg);min-width:0}
+.full{grid-column:1/-1}
+.script{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid var(--line);font-size:.93rem}
+th{font:700 .72rem/1 var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--muted)}
+td.vo{font-style:italic}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.note{color:var(--muted);font-size:.88rem}
+.benefits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px;margin:0}
+@media (max-width:520px){.benefits{grid-template-columns:minmax(0,1fr)}}
+.benefits div{border-top:2px solid var(--fg);padding-top:10px;min-width:0}
+.benefits dt{font:800 1.05rem/1.2 var(--display)}
+.benefits dd{margin:4px 0 0;color:var(--muted)}
+.adapt{display:flex;flex-wrap:wrap;gap:8px}
+.adapt span{border:1px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:.88rem}
+@media (prefers-reduced-motion: reduce){
+  .scene{transition:none}.scene.on .b,.scene.on .pop,.typing i{animation:none}
+}
+</style>
+
+<div class="wrap">
+  <p class="eyebrow">Spot de 30 segundos · formato vertical para reels, estados e historias</p>
+  <h1>Tu Vendedor 24/7</h1>
+  <p class="lead">Un chatbot de ventas que atiende, cotiza, cobra y controla el stock por WhatsApp, Telegram y web. Elige el tipo de negocio y el spot se adapta: mismos beneficios, a la medida de cada cliente.</p>
+
+  <div class="grid">
+    <div class="stagecol">
+      <div class="stage" id="stage" aria-live="polite">
+        <!-- 1 -->
+        <div class="scene on" data-s="0">
+          <span class="kick">Sábado</span>
+          <div class="clock">23:47</div>
+          <div class="big">Un cliente quiere <em>comprar ahora.</em></div>
+          <div class="chat">
+            <div class="b c" style="--d:.5s"><span data-k="pregunta"></span><small>23:47</small></div>
+            <div class="typing pop" style="--d:1.4s"><i></i><i></i><i></i></div>
+          </div>
+        </div>
+        <!-- 2 -->
+        <div class="scene" data-s="1">
+          <span class="kick" data-k="negocioKick"></span>
+          <div class="big">Tu local cerró. <em>Tu vendedor, no.</em></div>
+          <div class="chat">
+            <div class="b c"><span data-k="pregunta"></span><small>23:47</small></div>
+            <div class="b bot" style="--d:.4s">¡Hola! Sí, tenemos <b data-k="item"></b> disponible. Precio: <b data-k="precio"></b>. ¿Cuántas unidades deseas?<small>23:47 · al instante</small></div>
+            <div class="b c" style="--d:1.6s">2, por favor<small>23:48</small></div>
+          </div>
+        </div>
+        <!-- 3 -->
+        <div class="scene" data-s="2">
+          <span class="kick">Cotiza · pide datos · cobra</span>
+          <div class="big">Hace la venta <em>completa.</em></div>
+          <div class="chat">
+            <div class="b bot" style="--d:.2s">Tu total es <b data-k="total"></b> con envío. Estas son nuestras cuentas para transferir.<small>23:49</small></div>
+            <div class="b c file" style="--d:1.3s">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/></svg>
+              comprobante.jpg</div>
+            <div class="b bot" style="--d:2.4s">¡Gracias! Tu pedido es el <b>#128</b>. Te avisamos al confirmar el pago.<small>23:51</small></div>
+          </div>
+        </div>
+        <!-- 4 -->
+        <div class="scene" data-s="3">
+          <span class="kick">Tú solo confirmas</span>
+          <div class="big">Te llega el pago <em>listo para revisar.</em></div>
+          <div class="notif pop" style="--d:.4s">
+            <span class="t">Nuevo comprobante · ahora</span>
+            <b>Pedido #128 · <span data-k="total"></span></b>
+            <span>2 × <span data-k="item"></span> — con foto del comprobante adjunta</span>
+            <span class="cmd">PAGO 128</span>
+          </div>
+          <div class="chat"><div class="b bot" style="--d:1.6s">Confirmamos tu pago. Estamos preparando tu pedido.<small>al cliente, automático</small></div></div>
+        </div>
+        <!-- 5 -->
+        <div class="scene" data-s="4">
+          <span class="kick">Sin descanso, sin errores</span>
+          <div class="big">Atiende a todos <em>a la vez.</em></div>
+          <div class="stats">
+            <div class="stat pop" style="--d:.2s"><b>50</b><span>clientes atendidos al mismo tiempo, probado</span></div>
+            <div class="stat pop" style="--d:.6s"><b>0</b><span>ventas de lo que no tienes: el stock se descuenta solo</span></div>
+            <div class="stat pop" style="--d:1s"><b>24/7</b><span>responde de día, de noche y en feriados</span></div>
+          </div>
+        </div>
+        <!-- 6 -->
+        <div class="scene" data-s="5">
+          <span class="kick">Hecho a la medida</span>
+          <div class="brand">
+            <div class="name pop">Tu Vendedor<br>24/7</div>
+            <div class="big" style="font-size:1.35rem">Para <em data-k="negocio"></em> y para cualquier negocio que venda por chat.</div>
+            <div class="chips pop" style="--d:.5s"><span class="chip">WhatsApp</span><span class="chip">Telegram</span><span class="chip">Web</span></div>
+            <div class="cta pop" style="--d:.9s" data-k="contacto"></div>
+          </div>
+        </div>
+        <div class="bar"><i id="prog"></i></div>
+      </div>
+      <div class="controls">
+        <button class="primary" id="play" type="button">Pausar</button>
+        <button id="restart" type="button">Ver desde el inicio</button>
+        <span class="time" id="time">0:00 / 0:30</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <section aria-labelledby="ajuste">
+        <h2 id="ajuste">Ajústalo a tu negocio</h2>
+        <div class="form">
+          <label class="full" for="rubro">Tipo de negocio
+            <select id="rubro"></select></label>
+          <label for="negocio">Nombre del negocio<input id="negocio" type="text" placeholder="tu negocio"></label>
+          <label for="item">Producto de ejemplo<input id="item" type="text"></label>
+          <label for="pregunta">Pregunta del cliente<input id="pregunta" type="text"></label>
+          <label for="precio">Precio (USD)<input id="precio" type="text" inputmode="decimal"></label>
+          <label class="full" for="contacto">Llamado a la acción<input id="contacto" type="text"></label>
+        </div>
+        <p class="note">Los cambios se ven al instante en el spot y en el guion.</p>
+      </section>
+
+      <section aria-labelledby="guion">
+        <div class="row"><h2 id="guion">Guion para video o radio</h2>
+          <button id="copy" type="button">Copiar guion</button><span class="note" id="copied" aria-live="polite"></span></div>
+        <div class="script"><table>
+          <thead><tr><th>Tiempo</th><th>Imagen</th><th>Voz en off</th></tr></thead>
+          <tbody id="tbody"></tbody>
+        </table></div>
+        <p class="note">Música: base electrónica suave a 100–110 BPM que sube en el segundo 20. Locución cercana, ritmo ágil. Cierre con el contacto en pantalla 3 segundos.</p>
+      </section>
+
+      <section aria-labelledby="ben">
+        <h2 id="ben">Lo que gana el negocio</h2>
+        <dl class="benefits">
+          <div><dt>Vende mientras duermes</dt><dd>Responde al instante a cualquier hora, también fines de semana y feriados.</dd></div>
+          <div><dt>Venta completa por chat</dt><dd>Busca el producto, cotiza, pide los datos de envío y comparte las cuentas de pago.</dd></div>
+          <div><dt>Stock siempre correcto</dt><dd>Aparta y descuenta solo; nunca vende lo que no hay. Inventario por Excel desde el celular.</dd></div>
+          <div><dt>Pagos ordenados</dt><dd>Te reenvía cada comprobante. Confirmas con una palabra y el cliente recibe el aviso.</dd></div>
+          <div><dt>Ninguna venta se enfría</dt><dd>Recuerda al cliente que dejó la compra a medias y cierra lo abandonado.</dd></div>
+          <div><dt>Atención humana cuando hace falta</dt><dd>El cliente escribe ASESOR y te llega el caso con sus datos.</dd></div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="medida">
+        <h2 id="medida">Se adapta a cualquier negocio</h2>
+        <div class="adapt"><span>Catálogo y precios</span><span>Preguntas y mensajes</span><span>Horarios y políticas</span><span>Costos de envío por ciudad</span><span>Formas de pago</span><span>WhatsApp, Telegram o web</span><span>Quién recibe las alertas</span></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+const RUBROS = {
+  licoreria:  {nombre:"Licorería", negocio:"tu licorería", item:"Whisky 12 años 750 ml", pregunta:"¿Tienen whisky 12 años?", precio:"44.90"},
+  farmacia:   {nombre:"Farmacia", negocio:"tu farmacia", item:"Paracetamol 500 mg x 20", pregunta:"¿Tienen paracetamol de 500?", precio:"2.40"},
+  restaurante:{nombre:"Restaurante", negocio:"tu restaurante", item:"Almuerzo ejecutivo", pregunta:"¿Me mandan 2 almuerzos?", precio:"4.50"},
+  ferreteria: {nombre:"Ferretería", negocio:"tu ferretería", item:"Tubo PVC 1/2\" x 3 m", pregunta:"¿Tienen tubo PVC de media?", precio:"3.10"},
+  ropa:       {nombre:"Tienda de ropa", negocio:"tu tienda", item:"Camisa de lino talla M", pregunta:"¿Hay esta camisa en talla M?", precio:"29.00"},
+  otro:       {nombre:"Otro negocio", negocio:"tu negocio", item:"tu producto estrella", pregunta:"¿Lo tienen disponible?", precio:"20.00"},
+};
+const CONTACTO = "Escríbenos y lo ajustamos a tu negocio";
+const $ = id => document.getElementById(id);
+const sel = $("rubro");
+for (const [k, r] of Object.entries(RUBROS)) sel.add(new Option(r.nombre, k));
+
+function llenar(k) {
+  const r = RUBROS[k];
+  for (const c of ["negocio", "item", "pregunta", "precio"]) $(c).value = r[c];
+  if (!$("contacto").value) $("contacto").value = CONTACTO;
+  pintar();
+}
+const dinero = n => "$" + n.toFixed(2).replace(".", ",");
+function datos() {
+  const p = parseFloat(($("precio").value || "").replace(",", "."));
+  return {
+    negocio: $("negocio").value.trim() || "tu negocio",
+    item: $("item").value.trim() || "tu producto",
+    pregunta: $("pregunta").value.trim() || "¿Lo tienen disponible?",
+    precio: isNaN(p) ? "a consultar" : dinero(p),
+    total: isNaN(p) ? "el total" : dinero(p * 2 + 3),
+    contacto: $("contacto").value.trim() || CONTACTO,
+  };
+}
+function guion(d) {
+  return [
+    ["0:00–0:05", "Reloj 23:47. Un cliente escribe por chat.", `Sábado, casi medianoche. Alguien quiere comprar: "${d.pregunta}"`],
+    ["0:05–0:10", "El bot responde al instante con precio y stock.", `${cap(d.negocio)} ya cerró… pero tu vendedor no. Responde en segundos, con precio real y stock real.`],
+    ["0:10–0:15", "Cotización, total con envío y foto del comprobante.", "Cotiza, pide los datos de envío, comparte tus cuentas y recibe el comprobante. La venta, completa."],
+    ["0:15–0:20", "Notificación al dueño: «PAGO 128».", "Y a ti te llega todo listo: confirmas el pago con una palabra y el cliente recibe el aviso."],
+    ["0:20–0:25", "Cifras: 50 a la vez · 0 errores de stock · 24/7.", "Atiende a cincuenta clientes a la vez y nunca vende lo que no tienes."],
+    ["0:25–0:30", "Logo, canales y llamado a la acción.", `Tu Vendedor 24/7. Hecho a la medida de tu negocio. ${d.contacto}.`],
+  ];
+}
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+function pintar() {
+  const d = datos();
+  d.negocioKick = cap(d.negocio) + " · fuera de horario";
+  document.querySelectorAll("[data-k]").forEach(el => { el.textContent = d[el.dataset.k]; });
+  $("tbody").replaceChildren(...guion(d).map(([t, img, vo]) => {
+    const tr = document.createElement("tr");
+    for (const [txt, cls] of [[t], [img], [vo, "vo"]]) {
+      const td = document.createElement("td"); td.textContent = txt; if (cls) td.className = cls; tr.append(td);
+    }
+    return tr;
+  }));
+}
+sel.addEventListener("change", () => llenar(sel.value));
+["negocio", "item", "pregunta", "precio", "contacto"].forEach(id => $(id).addEventListener("input", pintar));
+llenar("licoreria");
+
+$("copy").addEventListener("click", async () => {
+  const texto = "TU VENDEDOR 24/7 — Spot 30 s\n\n" + guion(datos()).map(([t, i, v]) => `${t}\nImagen: ${i}\nVoz: ${v}`).join("\n\n");
+  try { await navigator.clipboard.writeText(texto); $("copied").textContent = "Guion copiado"; }
+  catch { const r = document.createRange(); r.selectNodeContents($("tbody")); getSelection().removeAllRanges(); getSelection().addRange(r);
+          $("copied").textContent = "Guion seleccionado: usa Ctrl+C"; }
+});
+
+/* línea de tiempo: 6 escenas de 5 s */
+const ESCENA = 5000, TOTAL = 30000, escenas = [...document.querySelectorAll(".scene")];
+let t = 0, playing = true, last = performance.now(), actual = 0;
+function mostrar(i) {
+  if (i === actual) return;
+  escenas[actual].classList.remove("on");
+  void escenas[i].offsetWidth;              // reinicia las animaciones de la escena
+  escenas[i].classList.add("on");
+  actual = i;
+}
+function tick(now) {
+  if (playing) {
+    t = Math.min(TOTAL, t + Math.max(0, now - last));  // el primer cuadro puede traer una hora anterior
+    if (t >= TOTAL) { playing = false; $("play").textContent = "Reproducir"; }
+  }
+  last = now;
+  mostrar(Math.min(5, Math.floor(t / ESCENA)));
+  $("prog").style.width = (t / TOTAL * 100) + "%";
+  const s = Math.floor(t / 1000);
+  $("time").textContent = `0:${String(s).padStart(2, "0")} / 0:30`;
+  requestAnimationFrame(tick);
+}
+requestAnimationFrame(tick);
+$("play").addEventListener("click", () => {
+  if (t >= TOTAL) t = 0;
+  playing = !playing; $("play").textContent = playing ? "Pausar" : "Reproducir";
+});
+$("restart").addEventListener("click", () => { t = 0; playing = true; $("play").textContent = "Pausar"; mostrar(0); escenas[0].classList.remove("on"); void escenas[0].offsetWidth; escenas[0].classList.add("on"); });
+</script>
+
+</body>
+</html>
